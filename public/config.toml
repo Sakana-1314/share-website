@@ -55,3 +55,11 @@ name = "CC Switch"
 [[repositories]]
 repo = "ventoy/Ventoy"
 name = "Ventoy"
+
+[[repositories]]
+repo = "microsoft/terminal"
+name = "Windows Terminal"
+
+[[repositories]]
+repo = "ionuttbara/windows-defender-remover"
+name = "Defender Remover"
