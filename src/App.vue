@@ -283,7 +283,11 @@ watchEffect(() => {
         </section>
 
         <section v-else-if="states.length" class="repo-list">
-          <ProjectList :states="states" @select="selectProject" />
+          <ProjectList
+            :states="states"
+            :groups="config?.groups || []"
+            @select="selectProject"
+          />
         </section>
 
         <NEmpty v-else description="没有配置仓库" />

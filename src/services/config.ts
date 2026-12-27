@@ -4,6 +4,7 @@ import type { AppConfig, ConfigRepository } from '../types/github';
 type RawConfig = {
   title?: unknown;
   description?: unknown;
+  groups?: unknown;
   repositories?: unknown;
 };
 
@@ -11,10 +12,31 @@ type RawRepository = {
   repo?: unknown;
   name?: unknown;
   branch?: unknown;
+  group?: unknown;
 };
 
 const isString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const REPO_PART = /^[A-Za-z0-9_.-]+$/;
+
+const parseGroups = (value: unknown): string[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const groups: string[] = [];
+  for (const item of value) {
+    if (!isString(item)) {
+      continue;
+    }
+
+    const name = item.trim();
+    if (!groups.includes(name)) {
+      groups.push(name);
+    }
+  }
+
+  return groups;
+};
 
 const parseRepositoryPath = (repo: unknown): Pick<ConfigRepository, 'owner' | 'repo'> | null => {
   if (!isString(repo)) {
@@ -48,6 +70,7 @@ const normalizeRepository = (value: unknown): ConfigRepository | null => {
     ...repositoryPath,
     name: isString(repo.name) ? repo.name.trim() : undefined,
     branch: isString(repo.branch) ? repo.branch.trim() : undefined,
+    group: isString(repo.group) ? repo.group.trim() : undefined,
   };
 };
 
@@ -76,6 +99,7 @@ export const loadConfig = async (): Promise<AppConfig> => {
   return {
     title: isString(raw.title) ? raw.title.trim() : 'Misaka 文件下载站',
     description: isString(raw.description) ? raw.description.trim() : undefined,
+    groups: parseGroups(raw.groups),
     repositories,
   };
 };

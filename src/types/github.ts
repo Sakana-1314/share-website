@@ -3,11 +3,13 @@ export type ConfigRepository = {
   repo: string;
   name?: string;
   branch?: string;
+  group?: string;
 };
 
 export type AppConfig = {
   title: string;
   description?: string;
+  groups: string[];
   repositories: ConfigRepository[];
 };
 
