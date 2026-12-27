@@ -4,6 +4,8 @@ export type ConfigRepository = {
   name?: string;
   branch?: string;
   group?: string;
+  /** 软件官方图标地址（http/https 链接）；不填则回退到仓库 owner 头像 */
+  icon?: string;
 };
 
 export type AppConfig = {

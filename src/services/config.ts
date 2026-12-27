@@ -13,10 +13,13 @@ type RawRepository = {
   name?: unknown;
   branch?: unknown;
   group?: unknown;
+  icon?: unknown;
 };
 
 const isString = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 const REPO_PART = /^[A-Za-z0-9_.-]+$/;
+/** 只接受 http(s) 链接，避免把 javascript: 之类的地址写进 img src */
+const ICON_URL = /^https?:\/\/[^\s]+$/i;
 
 const parseGroups = (value: unknown): string[] => {
   if (!Array.isArray(value)) {
@@ -71,6 +74,7 @@ const normalizeRepository = (value: unknown): ConfigRepository | null => {
     name: isString(repo.name) ? repo.name.trim() : undefined,
     branch: isString(repo.branch) ? repo.branch.trim() : undefined,
     group: isString(repo.group) ? repo.group.trim() : undefined,
+    icon: isString(repo.icon) && ICON_URL.test(repo.icon.trim()) ? repo.icon.trim() : undefined,
   };
 };
 

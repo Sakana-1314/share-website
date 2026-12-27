@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import {
   NAlert,
   NButton,
@@ -16,9 +16,10 @@ import {
   NSpin,
   darkTheme,
   lightTheme,
-  useOsTheme,
 } from 'naive-ui';
 import { ArrowLeft, KeyRound, Save, Settings, Trash2 } from '@lucide/vue';
+import { appleDarkOverrides, appleLightOverrides } from './services/appleTheme';
+import { getStoredAppearance, resolveAppearance, setStoredAppearance, systemAppearance } from './services/appearance';
 import { loadConfig } from './services/config';
 import { getDownloadProxyOptions } from './services/downloadProxy';
 import { getPlatformOptions } from './services/platformDetect';
@@ -36,12 +37,11 @@ import ProjectList from './components/ProjectList.vue';
 import RepositoryCard from './components/RepositoryCard.vue';
 import ThemeToggle from './components/ThemeToggle.vue';
 
-const osTheme = useOsTheme();
 const config = ref<AppConfig | null>(null);
 const states = ref<RepositoryState[]>([]);
 const bootError = ref<string | null>(null);
 const loadingConfig = ref(true);
-const dark = ref(osTheme.value === 'dark');
+const dark = ref(resolveAppearance() === 'dark');
 const settingsOpen = ref(false);
 const tokenDraft = ref(getGitHubToken());
 const storedToken = ref(getGitHubToken());
@@ -53,6 +53,21 @@ const downloadProxyOptions = getDownloadProxyOptions();
 const platformOptions = getPlatformOptions();
 
 const theme = computed(() => dark.value ? darkTheme : lightTheme);
+const themeOverrides = computed(() => dark.value ? appleDarkOverrides : appleLightOverrides);
+const repositoryCount = computed(() => states.value.length);
+
+const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+watch(dark, (value) => {
+  setStoredAppearance(value ? 'dark' : 'light');
+});
+
+/** 没有手动选择时跟随系统外观 */
+const followSystemAppearance = () => {
+  if (!getStoredAppearance()) {
+    dark.value = systemAppearance() === 'dark';
+  }
+};
 const hasToken = computed(() => Boolean(storedToken.value));
 const selectedState = computed(() => states.value.find((state) => state.key === selectedKey.value) || null);
 
@@ -222,6 +237,11 @@ const boot = async () => {
 
 onMounted(() => {
   void boot();
+  themeMedia.addEventListener('change', followSystemAppearance);
+});
+
+onBeforeUnmount(() => {
+  themeMedia.removeEventListener('change', followSystemAppearance);
 });
 
 watchEffect(() => {
@@ -230,7 +250,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <NConfigProvider :theme="theme">
+  <NConfigProvider :theme="theme" :theme-overrides="themeOverrides">
     <NMessageProvider>
       <NGlobalStyle />
       <main class="app-shell">
@@ -241,6 +261,7 @@ watchEffect(() => {
             </div>
             <div>
               <h1>{{ config?.title || 'Misaka 文件下载站' }}</h1>
+              <p v-if="repositoryCount">共 {{ repositoryCount }} 个仓库</p>
             </div>
           </div>
 

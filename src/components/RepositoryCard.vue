@@ -2,14 +2,16 @@
 import { computed } from 'vue';
 import {
   NAlert,
+  NButton,
   NCard,
   NIcon,
   NSkeleton,
   NTag,
 } from 'naive-ui';
-import { Download, PackageCheck } from '@lucide/vue';
+import { Download, ExternalLink, PackageCheck } from '@lucide/vue';
 import { countVisibleAssets, getVisibleAssets } from '../services/assetFilters';
 import { filterReleases } from '../services/releaseFilters';
+import { openExternal, repositoryUrl } from '../services/repositoryLinks';
 import type { DownloadPreferences } from '../services/localPreferences';
 import type { RepositoryState } from '../types/github';
 import LicensePanel from './LicensePanel.vue';
@@ -41,13 +43,28 @@ const downloadCount = computed(() => (
       .reduce((releaseTotal, asset) => releaseTotal + asset.download_count, 0)
   ), 0)
 ));
-const avatarUrl = computed(() => repository.value?.owner.avatar_url || FALLBACK_LOGO);
+const iconUrl = computed(() => (
+  props.state.config.icon || repository.value?.owner.avatar_url || FALLBACK_LOGO
+));
+const githubUrl = computed(() => repository.value?.html_url || repositoryUrl(props.state.config));
+
+const openRepository = () => openExternal(githubUrl.value);
 
 const formatNumber = (value: number) => value.toLocaleString('zh-CN');
 
 const useFallbackLogo = (event: Event) => {
   const image = event.target as HTMLImageElement | null;
-  if (image && image.src !== FALLBACK_LOGO) {
+  if (!image) {
+    return;
+  }
+
+  const avatar = repository.value?.owner.avatar_url;
+  if (props.state.config.icon && avatar && image.src !== avatar) {
+    image.src = avatar;
+    return;
+  }
+
+  if (image.src !== FALLBACK_LOGO) {
     image.src = FALLBACK_LOGO;
   }
 };
@@ -57,14 +74,21 @@ const useFallbackLogo = (event: Event) => {
   <NCard class="repo-card" :bordered="false">
     <template #header>
       <div class="repo-heading">
-        <div>
-          <div class="repo-name-line">
-            <span class="repo-icon">
-              <img :src="avatarUrl" alt="" loading="lazy" @error="useFallbackLogo" />
-            </span>
-            <span>{{ state.config.name || repository?.full_name || state.key }}</span>
-            <NTag v-if="state.loading && state.data" size="small" type="info">更新中</NTag>
-          </div>
+        <div class="repo-name-line">
+          <span class="repo-icon">
+            <img :src="iconUrl" alt="" loading="lazy" @error="useFallbackLogo" />
+          </span>
+          <span>{{ state.config.name || repository?.full_name || state.key }}</span>
+          <NTag v-if="state.loading && state.data" size="small" type="info">更新中</NTag>
+        </div>
+
+        <div class="repo-heading-actions">
+          <NButton size="small" secondary @click="openRepository">
+            在 GitHub 打开
+            <template #icon>
+              <NIcon :component="ExternalLink" />
+            </template>
+          </NButton>
         </div>
       </div>
     </template>

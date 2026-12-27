@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { NButton, NIcon } from 'naive-ui';
+import { NIcon } from 'naive-ui';
 import { Moon, Sun } from '@lucide/vue';
 
 const props = defineProps<{
@@ -18,12 +18,16 @@ const model = computed({
 </script>
 
 <template>
-  <NButton quaternary circle aria-label="切换深色模式" @click="model = !model">
-    <template #icon>
-      <NIcon>
-        <Moon v-if="model" />
-        <Sun v-else />
-      </NIcon>
-    </template>
-  </NButton>
+  <button
+    class="icon-button"
+    type="button"
+    aria-label="切换深色模式"
+    :aria-pressed="model"
+    @click="model = !model"
+  >
+    <NIcon :size="17">
+      <Moon v-if="model" />
+      <Sun v-else />
+    </NIcon>
+  </button>
 </template>
