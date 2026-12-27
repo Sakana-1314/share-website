@@ -4,32 +4,38 @@ title = "Misaka 文件下载站"
 # 未在此声明的分组按出现顺序追加，未写 group 的仓库归入「未分组」。
 groups = ["开发运维", "系统工具", "娱乐", "代理", "AI Agent"]
 
+# icon 为软件官方图标地址（http/https）。不填则回退到仓库 owner 头像。
 # ---------------------------------------------------------------- 开发运维
 
 [[repositories]]
 repo = "microsoft/terminal"
 name = "Windows Terminal"
 group = "开发运维"
+icon = "https://raw.githubusercontent.com/microsoft/terminal/main/res/terminal.ico"
 
 [[repositories]]
 repo = "PowerShell/PowerShell"
 name = "PowerShell"
 group = "开发运维"
+icon = "https://raw.githubusercontent.com/PowerShell/PowerShell/master/assets/Powershell_256.png"
 
 [[repositories]]
 repo = "DEEIX-AI/Winc"
 name = "Winc"
 group = "开发运维"
+icon = "https://raw.githubusercontent.com/DEEIX-AI/Winc/main/crates/winc-app/assets/icon.svg"
 
 [[repositories]]
 repo = "koho/frpmgr"
 name = "Frp Client GUI"
 group = "开发运维"
+icon = "https://raw.githubusercontent.com/koho/frpmgr/master/icon/app.svg"
 
 [[repositories]]
 repo = "wanghongenpin/proxypin"
 name = "ProxyPin"
 group = "开发运维"
+icon = "https://raw.githubusercontent.com/wanghongenpin/proxypin/main/assets/icon.png"
 
 # ---------------------------------------------------------------- 系统工具
 
@@ -37,22 +43,27 @@ group = "开发运维"
 repo = "Ray-lea/Argus"
 name = "Argus"
 group = "系统工具"
+icon = "https://raw.githubusercontent.com/Ray-lea/Argus/main/resources/logo.svg"
 
 [[repositories]]
 repo = "Koimsurai/Arke"
 name = "Arke"
 group = "系统工具"
+icon = "https://raw.githubusercontent.com/Koimsurai/Arke/main/crates/app/assets/brand/arke.svg"
 
 [[repositories]]
 repo = "ventoy/Ventoy"
 name = "Ventoy"
 group = "系统工具"
+icon = "https://raw.githubusercontent.com/ventoy/Ventoy/master/ICON/logo_512.png"
 
+# 仓库里只有界面截图，没有方形图标，回退到 owner 头像
 [[repositories]]
 repo = "ionuttbara/windows-defender-remover"
 name = "Defender Remover"
 group = "系统工具"
 
+# 仓库未提供图标资源，回退到 owner 头像
 [[repositories]]
 repo = "xihan123/DnsSpeedTestApp"
 name = "DNSSpeedTester"
@@ -64,16 +75,19 @@ group = "系统工具"
 repo = "telegramdesktop/tdesktop"
 name = "Telegram Desktop"
 group = "娱乐"
+icon = "https://telegram.org/img/t_logo.png"
 
 [[repositories]]
 repo = "anilbeesetti/NextPlayer"
 name = "Next Player"
 group = "娱乐"
+icon = "https://raw.githubusercontent.com/anilbeesetti/NextPlayer/main/fastlane/metadata/android/en-US/images/icon.png"
 
 [[repositories]]
 repo = "zhongbai2333/Tomato-Novel-Downloader"
 name = "番茄小说下载器"
 group = "娱乐"
+icon = "https://raw.githubusercontent.com/zhongbai2333/Tomato-Novel-Downloader/main/img/Tomato-downloader.png"
 
 # ---------------------------------------------------------------- 代理
 
@@ -81,11 +95,13 @@ group = "娱乐"
 repo = "chen08209/FlClash"
 name = "FlClash"
 group = "代理"
+icon = "https://raw.githubusercontent.com/chen08209/FlClash/main/assets/images/icon.png"
 
 [[repositories]]
 repo = "mihomo-party-org/clash-party"
 name = "Clash Party"
 group = "代理"
+icon = "https://raw.githubusercontent.com/mihomo-party-org/clash-party/main/build/icon.png"
 
 # ---------------------------------------------------------------- AI Agent
 
@@ -93,8 +109,10 @@ group = "代理"
 repo = "farion1231/cc-switch"
 name = "CC Switch"
 group = "AI Agent"
+icon = "https://raw.githubusercontent.com/farion1231/cc-switch/main/src-tauri/icons/icon.png"
 
 [[repositories]]
 repo = "citrolabs/ego-lite"
 name = "ego-lite"
 group = "AI Agent"
+icon = "https://lite.ego.app/apple-touch-icon.png"
