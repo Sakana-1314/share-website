@@ -1,8 +1,16 @@
 export type PlatformId = 'windows' | 'macos' | 'linux' | 'android' | 'ios' | 'unknown';
 
+export type ArchId = 'x64' | 'arm64' | 'x86' | 'universal' | 'unknown';
+
 // userAgentData is Chromium-only and not reliably in lib.dom — use a local structural type.
 type NavigatorWithUAData = Navigator & {
-  userAgentData?: { platform: string };
+  userAgentData?: {
+    platform: string;
+    getHighEntropyValues?: (hints: string[]) => Promise<{
+      architecture?: string;
+      bitness?: string;
+    }>;
+  };
 };
 
 const isLikelyIPadOS = () => {
@@ -85,3 +93,50 @@ export const getPlatformOptions = () => (
     value: option.value,
   }))
 );
+
+/**
+ * 架构无法像系统那样可靠地同步读取：
+ * Chromium 的 UA 里不再带位宽，只能走 userAgentData 的高熵值（异步）。
+ * Safari / Firefox 一律返回 unknown，此时推荐只按系统打分。
+ */
+export const detectArch = async (): Promise<ArchId> => {
+  const uaData = (navigator as NavigatorWithUAData).userAgentData;
+
+  try {
+    const values = await uaData?.getHighEntropyValues?.(['architecture', 'bitness']);
+    if (values?.architecture) {
+      if (values.architecture === 'arm') {
+        return 'arm64';
+      }
+
+      if (values.architecture === 'x86') {
+        return values.bitness === '32' ? 'x86' : 'x64';
+      }
+    }
+  } catch {
+    // 高熵值被权限策略拒绝时继续用 UA 兜底
+  }
+
+  const ua = navigator.userAgent.toLowerCase();
+  if (/arm64|aarch64/.test(ua)) {
+    return 'arm64';
+  }
+
+  if (/x86_64|amd64|win64|x64/.test(ua)) {
+    return 'x64';
+  }
+
+  if (/i[3-6]86/.test(ua)) {
+    return 'x86';
+  }
+
+  return 'unknown';
+};
+
+export type ArchPreference = 'auto' | Extract<ArchId, 'x64' | 'arm64'>;
+
+export const getArchOptions = () => [
+  { label: '自动检测', value: 'auto' },
+  { label: 'x64（Intel / AMD）', value: 'x64' },
+  { label: 'ARM64', value: 'arm64' },
+];

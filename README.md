@@ -51,3 +51,25 @@ icon = "https://raw.githubusercontent.com/vuejs/core/main/logo.png"
 只定义在两处：`src/styles.css` 的 `:root` 与 `:root[data-theme="dark"]`，以及
 `src/services/appleTheme.ts`（把同一套值交给 Naive UI）。浅色与深色两套均通过
 4.5:1 的文本对比度检查，并响应「提高对比度」「降低透明度」「减少动态效果」。
+
+## 安装包推荐
+
+列表按「系统 + 架构」排序，命中当前环境的那一条带「推荐」标签并排在最前：
+
+- 系统：`navigator.userAgentData` → UA → `navigator.platform` 依次兜底。
+- 架构：Chromium 走 `userAgentData.getHighEntropyValues(['architecture','bitness'])`；
+  Safari / Firefox 拿不到位宽时视为未知，只按系统打分，不会乱标。
+- 打分：平台匹配 > 架构（完全一致 > universal > 未标注 > 不一致），再看产物类型
+  （安装包 > 压缩包）与封装形式（`setup.exe`/`msi`、`dmg`、`AppImage`、`apk` 等）。
+- 源码包、调试符号、校验清单（如 `SHA256SUMS`）不参与推荐，校验文件直接从列表隐藏。
+- 设置里可以手动指定「推荐安装包平台」和「系统架构」，覆盖自动检测。
+
+## 自述文件里的图片
+
+README 的相对路径图片会重写到 `raw.githubusercontent.com`：
+
+- 支持 `<img src>` 以及 `<picture><source srcset>` 的深色/浅色变体（只用 `<picture>`
+  时不再出现 404）。
+- `srcset` 里的每个候选地址、`github.com/.../blob/...` 网页链接都会换成 raw 地址。
+- `#gh-dark-mode-only` 这类主题标记会被去掉。
+- 深色/浅色变体由 `prefers-color-scheme` 决定，跟随系统外观，不受站内主题开关影响。

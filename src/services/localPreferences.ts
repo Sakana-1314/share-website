@@ -1,4 +1,4 @@
-import type { PlatformId } from './platformDetect';
+import type { ArchPreference, PlatformId } from './platformDetect';
 
 const TOKEN_KEY = 'misaka-downloads.github-token';
 const PREFERENCES_KEY = 'misaka-downloads.preferences';
@@ -41,6 +41,7 @@ export type DownloadPreferences = {
   ignoreTextMarkdownAssets: boolean;
   downloadProxy: DownloadProxyId;
   platform: PlatformPreference;
+  arch: ArchPreference;
 };
 
 export const DEFAULT_DOWNLOAD_PREFERENCES: DownloadPreferences = {
@@ -48,6 +49,7 @@ export const DEFAULT_DOWNLOAD_PREFERENCES: DownloadPreferences = {
   ignoreTextMarkdownAssets: true,
   downloadProxy: 'edge',
   platform: 'auto',
+  arch: 'auto',
 };
 
 type CacheEntry<T, TSource extends string> = {
@@ -73,6 +75,7 @@ const normalizeDownloadProxy = (value: unknown): DownloadProxyId => (
 );
 
 const PLATFORM_PREFERENCE_VALUES: readonly PlatformPreference[] = ['auto', 'windows', 'macos', 'linux', 'android', 'ios'];
+const ARCH_PREFERENCE_VALUES: readonly ArchPreference[] = ['auto', 'x64', 'arm64'];
 
 const normalizePlatform = (value: unknown): PlatformPreference => (
   PLATFORM_PREFERENCE_VALUES.includes(value as PlatformPreference)
@@ -80,11 +83,18 @@ const normalizePlatform = (value: unknown): PlatformPreference => (
     : DEFAULT_DOWNLOAD_PREFERENCES.platform
 );
 
+const normalizeArch = (value: unknown): ArchPreference => (
+  ARCH_PREFERENCE_VALUES.includes(value as ArchPreference)
+    ? value as ArchPreference
+    : DEFAULT_DOWNLOAD_PREFERENCES.arch
+);
+
 export const normalizeDownloadPreferences = (preferences: Partial<DownloadPreferences>): DownloadPreferences => ({
   ignoreEmptyReleases: preferences.ignoreEmptyReleases ?? DEFAULT_DOWNLOAD_PREFERENCES.ignoreEmptyReleases,
   ignoreTextMarkdownAssets: preferences.ignoreTextMarkdownAssets ?? DEFAULT_DOWNLOAD_PREFERENCES.ignoreTextMarkdownAssets,
   downloadProxy: normalizeDownloadProxy(preferences.downloadProxy),
   platform: normalizePlatform(preferences.platform),
+  arch: normalizeArch(preferences.arch),
 });
 
 export const getGitHubToken = () => normalizeToken(getStorage()?.getItem(TOKEN_KEY) || '');

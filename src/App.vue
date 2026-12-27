@@ -22,7 +22,7 @@ import { appleDarkOverrides, appleLightOverrides } from './services/appleTheme';
 import { getStoredAppearance, resolveAppearance, setStoredAppearance, systemAppearance } from './services/appearance';
 import { loadConfig } from './services/config';
 import { getDownloadProxyOptions } from './services/downloadProxy';
-import { getPlatformOptions } from './services/platformDetect';
+import { getArchOptions, getPlatformOptions } from './services/platformDetect';
 import { getRepositoryKey, loadReleasePage, loadRepositoryBundle, loadRepositorySummary } from './services/githubClient';
 import {
   clearGitHubToken,
@@ -51,6 +51,7 @@ const storedPreferences = ref<DownloadPreferences>({ ...initialPreferences });
 const selectedKey = ref<string | null>(null);
 const downloadProxyOptions = getDownloadProxyOptions();
 const platformOptions = getPlatformOptions();
+const archOptions = getArchOptions();
 
 const theme = computed(() => dark.value ? darkTheme : lightTheme);
 const themeOverrides = computed(() => dark.value ? appleDarkOverrides : appleLightOverrides);
@@ -168,6 +169,7 @@ const samePreferences = (first: DownloadPreferences, second: DownloadPreferences
   && first.ignoreTextMarkdownAssets === second.ignoreTextMarkdownAssets
   && first.downloadProxy === second.downloadProxy
   && first.platform === second.platform
+  && first.arch === second.arch
 );
 
 const selectProject = (key: string) => {
@@ -349,6 +351,10 @@ watchEffect(() => {
 
             <NFormItem label="推荐安装包平台" class="settings-field">
               <NSelect v-model:value="preferencesDraft.platform" :options="platformOptions" />
+            </NFormItem>
+
+            <NFormItem label="系统架构" class="settings-field">
+              <NSelect v-model:value="preferencesDraft.arch" :options="archOptions" />
             </NFormItem>
 
             <div class="settings-checks">
