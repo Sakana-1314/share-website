@@ -14,6 +14,9 @@ const props = defineProps<{
 
 const EXTERNAL_LINK = /^(?:https?:|mailto:|tel:)/i;
 const HAS_PROTOCOL = /^[a-z][a-z\d+.-]*:/i;
+/** GitHub 用 #gh-dark-mode-only / #gh-light-mode-only 标记主题专用图片，取文件时要去掉 */
+const MODE_ONLY_HASH = /#gh-(?:dark|light)-mode-only$/i;
+const GITHUB_BLOB = /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/i;
 
 const normalizeRelativePath = (href: string) => {
   const [pathAndQuery, hash = ''] = href.split('#');
@@ -71,7 +74,7 @@ const resolveReadmeLink = (href: string) => {
 };
 
 const resolveImageSrc = (src: string) => {
-  const trimmed = src.trim();
+  const trimmed = src.trim().replace(MODE_ONLY_HASH, '');
   const fullName = props.repository.full_name;
   const branch = props.branch || props.repository.default_branch;
 
@@ -79,16 +82,60 @@ const resolveImageSrc = (src: string) => {
     return null;
   }
 
+  // github.com/o/r/blob|raw/... 是网页地址，图片要换成 raw 才能直接显示
+  const blob = trimmed.match(GITHUB_BLOB);
+  if (blob) {
+    return `https://raw.githubusercontent.com/${blob[1]}/${blob[2]}/${blob[3]}`;
+  }
+
   if (EXTERNAL_LINK.test(trimmed)) {
     return trimmed;
+  }
+
+  if (trimmed.startsWith('//')) {
+    return `https:${trimmed}`;
   }
 
   if (HAS_PROTOCOL.test(trimmed)) {
     return null;
   }
 
+  // 以 / 开头的是仓库内绝对路径（相对仓库根），否则是相对 README 所在目录
   const path = normalizeRelativePath(trimmed.replace(/^\/+/, ''));
   return path ? `https://raw.githubusercontent.com/${fullName}/${branch}/${path}` : null;
+};
+
+/** srcset 是「地址 + 描述符」的逗号列表，逐项解析 */
+const rewriteSrcset = (value: string | null) => {
+  if (!value) {
+    return null;
+  }
+
+  const entries = value.split(',').map((entry) => {
+    const parts = entry.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) {
+      return null;
+    }
+
+    const [url, ...descriptors] = parts;
+    const resolved = resolveImageSrc(url);
+    return resolved ? [resolved, ...descriptors].join(' ') : null;
+  }).filter((entry): entry is string => Boolean(entry));
+
+  return entries.length ? entries.join(', ') : null;
+};
+
+const rewriteImageSource = (element: Element) => {
+  const src = element.getAttribute('src');
+  const nextSrc = src ? resolveImageSrc(src) : null;
+  if (nextSrc) {
+    element.setAttribute('src', nextSrc);
+  }
+
+  const srcset = rewriteSrcset(element.getAttribute('srcset'));
+  if (srcset) {
+    element.setAttribute('srcset', srcset);
+  }
 };
 
 const rewriteLinks = (html: string) => {
@@ -110,13 +157,13 @@ const rewriteLinks = (html: string) => {
     link.setAttribute('rel', 'noreferrer noopener');
   });
 
-  template.content.querySelectorAll('img').forEach((img) => {
-    const src = img.getAttribute('src');
-    const nextSrc = src ? resolveImageSrc(src) : null;
+  // <picture> 用 <source srcset> 选图；只改 img 的话 source 仍是本站相对路径，会 404
+  template.content.querySelectorAll('source').forEach((source) => {
+    rewriteImageSource(source);
+  });
 
-    if (nextSrc) {
-      img.setAttribute('src', nextSrc);
-    }
+  template.content.querySelectorAll('img').forEach((img) => {
+    rewriteImageSource(img);
   });
 
   return template.innerHTML;
